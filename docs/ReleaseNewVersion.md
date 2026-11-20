@@ -8,43 +8,41 @@ Check the existing PRs and approve those that are applicable to this release.
 Create a standard PR to get the version bump reviewed and incorporated upstream. Please **avoid merge commit** for the new
  release merge (use "Rebase and merge" option). Ensure the following have been updated:
 
-* The `CHANGES.md`, adding the PRs that have been approved and other existing changes.
-* The `version.php` file, at least the *version* and *release* values.
+* Move the relevant changes from `[Unreleased]` in `CHANGELOG.md` into a release entry headed
+  `## [vX.Y.Z] - YYYY-MM-DD`, optionally followed by ` - <<release name>>`.
+* Update `version.php`: increase `$plugin->version` and set `$plugin->release` to `X.Y.Z` (without the tag's leading `v`).
+* Ensure the release notes are nonempty and no longer than 10,000 characters, the Moodle Marketplace limit.
 
 Create a commit with message, and, optionally, anything worth commenting in the commit description:
 
 ```
-Bump to YYYYMMDD (vX.Y.Z) - <<release name, if any>>
+Bump to YYYYMMDDXX (vX.Y.Z) - <<release name, if any>>
 ```
 
-Once the version bump PR has been reviewed and incorporated upstream, let's tag the release with:
+Release initiation must be performed by a human. Agents may prepare and validate release changes, but must not create or push
+release tags or trigger publishing workflows.
+
+Once the version bump PR has been reviewed, incorporated upstream, and passed CI, a human tags the tested commit:
 
 ```
 $ git tag -a vX.Y.Z -m "Code checker vX.Y.Z - <<release name, if any>>"
 $ git push origin vX.Y.Z
 ```
 
-Then, go to [Github releases](https://github.com/moodlehq/moodle-local_codechecker/releases) and "Draft a new release" with:
+Pushing the tag runs `.github/workflows/moodle-release.yml`, which:
 
-1. The just created and pushed tag.
-3. If wanted to, add anything important to the description (historically we use to keep description blank).
-3. Press "Publish release".
+1. Checks out the tag and extracts its release entry from `CHANGELOG.md`.
+2. Validates the release notes and creates the GitHub release.
+3. Packages the tagged plugin, including its bundled dependencies, and submits it with the extracted notes to Moodle Marketplace.
 
-And that's all, the HEAD commit will be tagged, the release created and we are done.
+The Marketplace submission requires the repository's `MOODLE_MARKETPLACE_TOKEN` Actions secret.
+Check both jobs in the workflow run before considering the release complete.
 
-# Moodle plugins directory
-Once the new release is ready, you should add the latest release to the `Moodle plugins directory`.
+## Retrying a failed submission
 
-1. Login to the plugins' directory site and go to [plugin page](https://moodle.org/plugins/local_codechecker).
-2. To add a new version, you have to be a plugin maintainer. **Only lead maintainers can add other maintainers**.
-3. In the main action bar, follow the *</>Developer zone* option.
-4. Click `Add a new version`.
-5. Select the appropriate GitHub release from the drop-down and press the `Release` button, in the next page (showing the zip and the VCS tag) just press `Continue`.
-6. In the next page (it can take a while to be presented), fill in the required information:
-  1. In the `Version release name`, copy the hyphen and the release name from the `Release notes` header.
-  2. In the `Release notes` field we put the contents of the `README.md` file, with the contents of the `CHANGES.md` current release inserted after the GHA badge.
-  3. In the `Supported software` fill both the supported Moodle and PHP versions.
-  4. In the `Version control information` set the `VCS Branch` to `main`.
-  5.  Click `Add a new version` (it can take a while too).
+A human can use the workflow's **Run workflow** control on `main`, supplying the existing release tag in the `tag` input.
+The workflow checks out that tag, updates its GitHub release, and retries the Marketplace submission.
+The tag must contain `CHANGELOG.md` with a matching release entry.
 
-That's pretty much it. The new version is publicly available.
+Before retrying, verify that Marketplace has not already accepted the version: submitting the same plugin version again may fail.
+Do not move an existing release tag to change the published package; prepare a new version instead.
