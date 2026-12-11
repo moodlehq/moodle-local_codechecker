@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+
+## [v5.3.0] - 2026-12-11 - The end of a checking era
 ### Changed
 - Updated GitHub Actions to their latest versions.
 - Bundled dependencies updated:
