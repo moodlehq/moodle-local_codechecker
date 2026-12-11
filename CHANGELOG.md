@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+### Changed
+- Updated GitHub Actions to their latest versions.
 - Bundled dependencies updated:
   - Moodle CS v3.10.0
 
